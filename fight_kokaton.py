@@ -176,6 +176,7 @@ class Explosion:
         """
         img_orig = pg.image.load("fig/explosion.gif")
         img_flip = pg.transform.flip(img_orig, True, True)  # 上下左右にflipしたもの
+
         
         # 2つのSurfaceをリストに格納
         self.imgs = [img_orig, img_flip]
@@ -192,12 +193,11 @@ class Explosion:
         lifeを減算し、正の間は画像を交互に切り替えながら描画する
         引数 screen：画面Surface
         """
-        # 爆発経過時間lifeを1減算
         self.life -= 1
         
-        # 爆発経過時間lifeが正なら，Surfaceリストを交互に切り替えて爆発を演出
+        # 正なら，Surfaceリストを交互に切り替え
         if self.life > 0:
-            # lifeの数値を2で割った余り (0か1) を使うことで交互に切り替える
+            # 0か1を使うことで交互に切り替える
             img_idx = self.life % 2
             screen.blit(self.imgs[img_idx], self.rct)
 
