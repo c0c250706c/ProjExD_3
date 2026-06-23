@@ -165,6 +165,43 @@ class Score:
         screen.blit(self.img, self.rct)
 
 
+class Explosion:
+    """
+    爆弾が破壊された際のエフェクト（爆発）に関するクラス
+    """
+    def __init__(self, bomb: "Bomb"):
+        """
+        元の画像と上下左右反転させた画像を読み込み、爆弾の座標に配置する
+        引数 bomb：爆発した対象のBombインスタンス
+        """
+        img_orig = pg.image.load("fig/explosion.gif")
+        img_flip = pg.transform.flip(img_orig, True, True)  # 上下左右にflipしたもの
+        
+        # 2つのSurfaceをリストに格納
+        self.imgs = [img_orig, img_flip]
+        
+        # 爆発した爆弾のrct.centerに座標を設定
+        self.rct = img_orig.get_rect()
+        self.rct.center = bomb.rct.center
+        
+        # 表示時間20フレーム 
+        self.life = 20
+
+    def update(self, screen: pg.Surface):
+        """
+        lifeを減算し、正の間は画像を交互に切り替えながら描画する
+        引数 screen：画面Surface
+        """
+        # 爆発経過時間lifeを1減算
+        self.life -= 1
+        
+        # 爆発経過時間lifeが正なら，Surfaceリストを交互に切り替えて爆発を演出
+        if self.life > 0:
+            # lifeの数値を2で割った余り (0か1) を使うことで交互に切り替える
+            img_idx = self.life % 2
+            screen.blit(self.imgs[img_idx], self.rct)
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -177,7 +214,7 @@ def main():
     #     bombs.append(bomb)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []  # ゲーム初期化時にはビームは存在しない
-
+    explosions = []
     # (初期化)Scoreインスタンスの生成
     score = Score()
     
@@ -208,10 +245,12 @@ def main():
                 if beam is not None and bomb is not None:
                     if beam.rct.colliderect(bomb.rct):  # ビームで爆弾を撃ち落としたら
                         bird.change_img(6, screen)
-                        pg.display.update()
+
+                        explosions.append(Explosion(bomb))
+
                         beams[j] = None
                         bombs[i] = None
-                        # (ループ)爆弾を打ち落としたらスコアアップ（1点）
+                        
                         score.value += 1
         beams = [beam for beam in beams if beam is not None]
         bombs = [bomb for bomb in bombs if bomb is not None]
@@ -229,6 +268,12 @@ def main():
 
         for bomb in bombs:
             bomb.update(screen)
+
+        for explosion in explosions:
+            explosion.update(screen)
+            
+        # (ループ)lifeが0より大きいExplosionインスタンスだけのリストにする
+        explosions = [exp for exp in explosions if exp.life > 0]
 
         # メソッドを呼び出してスコアを描画 
         score.update(screen)
